@@ -18,8 +18,8 @@ jobs:
         node: [22, 24]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: ${{ matrix.node }}
       - name: Unit tests
@@ -34,8 +34,8 @@ jobs:
     name: Real encoding tests (FFmpeg)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Install FFmpeg
@@ -45,20 +45,19 @@ jobs:
         env:
           JAZZTUBE_FFMPEG: /usr/bin/ffmpeg
           JAZZTUBE_FFPROBE: /usr/bin/ffprobe
-        continue-on-error: true
 
   extension:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: web-ext lint
         run: npm run lint:extension
       - name: Build XPI and kit
         run: npm run build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: jazztube-dist
           path: dist/
