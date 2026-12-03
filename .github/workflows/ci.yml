@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [22, 24]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Unit tests
+        run: npm test
+      - name: Shader checksum
+        shell: bash
+        run: |
+          echo "d5a24a271e5d9a3f7f7a053b150c460a44c25b3cf7f770857d57cc3a2e1c9965  companion/fsrcnnx.glsl" > sums.txt
+          if command -v sha256sum >/dev/null; then sha256sum -c sums.txt; else shasum -a 256 -c sums.txt; fi
+
+  encode:
+    name: Real encoding tests (FFmpeg)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Encode tests
+        run: npm test
+        env:
+          JAZZTUBE_FFMPEG: /usr/bin/ffmpeg
+          JAZZTUBE_FFPROBE: /usr/bin/ffprobe
+        continue-on-error: true
+
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: web-ext lint
+        run: npm run lint:extension
+      - name: Build XPI and kit
+        run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jazztube-dist
+          path: dist/

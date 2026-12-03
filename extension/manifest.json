@@ -1,0 +1,54 @@
+{
+  "manifest_version": 2,
+  "name": "JazzTube",
+  "version": "1.0.0",
+  "description": "Save YouTube videos at source quality or upscale them locally with original audio.",
+  "permissions": [
+    "storage",
+    "nativeMessaging",
+    "https://www.youtube.com/*",
+    "https://m.youtube.com/*"
+  ],
+  "incognito": "not_allowed",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "jazztube@local.studio",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "browsingActivity"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "48": "mark.svg",
+    "96": "mark.svg"
+  },
+  "browser_action": {
+    "default_title": "JazzTube download studio",
+    "default_popup": "studio.html",
+    "default_icon": "mark.svg"
+  },
+  "background": {
+    "scripts": [
+      "common.js",
+      "background.js"
+    ],
+    "persistent": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://m.youtube.com/*"
+      ],
+      "js": [
+        "common.js",
+        "youtube.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": "script-src 'self'; object-src 'none'; frame-ancestors 'none'"
+}

@@ -1,0 +1,36 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: JazzTube version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Firefox version and operating system
+      placeholder: "Firefox 146, Windows 11"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Export mode
+      options: [Original, Upscale (Auto engine), Upscale (CPU engine), Not export-related]
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Steps to reproduce, what you expected, and the message shown in Activity. Please do not paste private video links.
+    validations:
+      required: true
+  - type: textarea
+    id: tools
+    attributes:
+      label: Tool versions
+      description: Output of `yt-dlp --version`, `ffmpeg -version` (first line) and `node --version`.
+      render: text

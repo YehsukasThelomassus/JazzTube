@@ -1,0 +1,11 @@
+dist/
+node_modules/
+web-ext-artifacts/
+*.xpi
+*.zip
+companion/config.json
+companion/launch.bat
+companion/launch.sh
+.jazztube-*/
+.DS_Store
+Thumbs.db

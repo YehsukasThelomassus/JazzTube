@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+# Third-party shader: keep byte-identical, the installer verifies its checksum.
+*.glsl -text
+*.woff2 binary
+*.xpi binary
+*.zip binary
