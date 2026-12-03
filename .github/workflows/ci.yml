@@ -57,7 +57,7 @@ jobs:
         run: npm run lint:extension
       - name: Build XPI and kit
         run: npm run build
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: jazztube-dist
           path: dist/
