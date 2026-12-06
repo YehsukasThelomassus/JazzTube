@@ -71,7 +71,8 @@ function walk(dir, prefix = '') {
     const full = path.join(dir, entry.name);
     const rel = prefix + entry.name;
     if (entry.isDirectory()) out.push(...walk(full, rel + '/'));
-    else out.push({ name: rel, data: fs.readFileSync(full) });
+    else if (entry.isFile()) out.push({ name: rel, data: fs.readFileSync(full) });
+    else throw new Error('Refusing to package non-regular file: ' + rel);
   }
   return out;
 }
@@ -84,7 +85,13 @@ fs.writeFileSync(path.join(dist, 'JazzTube.xpi'), xpi);
 const kitFiles = ['README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'CHANGELOG.md', 'install.cjs', 'Install JazzTube.cmd'];
 const kit = [
   ...kitFiles.map(name => ({ name, data: fs.readFileSync(path.join(root, name)) })),
-  ...walk(path.join(root, 'companion'), 'companion/'),
+  // Never package machine-specific native host configuration or launchers.
+  ...['host.cjs', 'process.cjs', 'media.cjs', 'fsrcnnx.glsl'].map(file => {
+    const name = 'companion/' + file;
+    const full = path.join(root, name);
+    if (!fs.lstatSync(full).isFile()) throw new Error('Refusing to package non-regular file: ' + name);
+    return { name, data: fs.readFileSync(full) };
+  }),
   ...walk(path.join(root, 'extension'), 'extension/'),
   ...walk(path.join(root, 'licenses'), 'licenses/'),
   ...walk(path.join(root, 'tests'), 'tests/'),
