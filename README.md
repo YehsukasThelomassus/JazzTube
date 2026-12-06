@@ -11,7 +11,7 @@
 
 JazzTube adds a download control to YouTube videos and Shorts in desktop Firefox. Choose **Original** to save the best available streams, or **Upscale** to process smaller videos automatically after download. The studio remembers your settings.
 
-> **Firefox Add-ons (AMO):** JazzTube has been submitted to addons.mozilla.org and is **awaiting review**. Until it is approved, load the add-on from the release kit as described below.
+> **Firefox Add-ons (AMO):** [Install JazzTube for Firefox](https://addons.mozilla.org/addon/jazztube/). The local companion is still required; obtain it from the official GitHub release below.
 
 ## Download
 
@@ -21,10 +21,10 @@ Get **JazzTube-1.0.0.zip** (the full kit) from the [latest release](https://gith
 
 1. Download **JazzTube-1.0.0.zip** from the [latest release](https://github.com/YehsukasThelomassus/JazzTube/releases/latest) and extract the whole kit to a local folder.
 2. Double-click **Install JazzTube.cmd**. Setup registers the local processor for your Windows account and uses WinGet to install missing tools. It requires Node.js 22 or newer, yt-dlp, FFmpeg and ffprobe. It also looks for aria2 for parallel HTTP transfers. If an older Node.js is already installed, update it and run setup again.
-3. In Firefox 140 or newer, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and choose **JazzTube.xpi** from the extracted kit.
+3. In Firefox 140 or newer, install [JazzTube from Firefox Add-ons](https://addons.mozilla.org/addon/jazztube/).
 4. Open a YouTube video. Click **JazzTube** beside the video actions or use its Firefox toolbar button. **Connected** means the local processor is available. Click **Download video** or **Download & upscale**.
 
-Until the Mozilla review is complete, the release XPI is unsigned. Firefox removes a temporary add-on when you restart the browser. Repeat step 3 to load it again. The companion stays installed. Once JazzTube is approved on addons.mozilla.org, installing it from there keeps it across restarts. [Mozilla installation guide](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/)
+Use the signed AMO distribution for normal browsing. The GitHub-built XPI is intended for development and temporary installation; it is not a substitute for the Mozilla-signed add-on. [Mozilla temporary installation guide](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/)
 
 ## Export controls
 
@@ -46,7 +46,7 @@ Files are saved under **Downloads/JazzTube**. Exports with the same title receiv
 
 Use desktop Firefox, Node.js 22+, a current official yt-dlp build with its JavaScript components, and a recent FFmpeg/ffprobe build (7.1+ recommended). The full processing pipeline requires libx265 with 10-bit support, zimg, libsoxr and Vulkan-enabled libplacebo. aria2 is optional. The processor uses the Node runtime already installed for JazzTube. [yt-dlp dependencies](https://github.com/yt-dlp/yt-dlp/wiki/EJS) · [FFmpeg filters](https://ffmpeg.org/ffmpeg-filters.html)
 
-Make the tools available on your terminal PATH, then run `node install.cjs` in the extracted kit. Load the XPI using step 3 above. The installer targets standard per-user Mozilla native-messaging locations. Sandboxed Firefox distributions such as Snap and Flatpak can require additional host integration. The Windows build was exercised end to end. The Unix setup paths are supplied for use with compatible local toolchains. [Mozilla native manifests](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_manifests)
+Make the tools available on your terminal PATH, then run `node install.cjs` in the extracted kit. Install the Firefox add-on using step 3 above. The installer targets standard per-user Mozilla native-messaging locations. Sandboxed Firefox distributions such as Snap and Flatpak can require additional host integration. The Windows build was exercised end to end. The Unix setup paths are supplied for use with compatible local toolchains. [Mozilla native manifests](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_manifests)
 
 ## Local processing and maintenance
 
