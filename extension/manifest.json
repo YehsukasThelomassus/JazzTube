@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
   "name": "JazzTube",
-  "version": "1.0.0",
-  "description": "Save YouTube videos at source quality or upscale them locally with original audio.",
+  "version": "1.0.2",
+  "description": "Save YouTube videos with original audio or upscale them locally. Requires the free JazzTube companion available inside the add-on.",
   "permissions": [
     "storage",
     "nativeMessaging",

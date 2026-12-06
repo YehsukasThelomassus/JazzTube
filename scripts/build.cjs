@@ -79,12 +79,8 @@ function walk(dir, prefix = '') {
 const sorted = list => list.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 
 fs.mkdirSync(dist, { recursive: true });
-const xpi = zip(sorted(walk(path.join(root, 'extension'))));
-fs.writeFileSync(path.join(dist, 'JazzTube.xpi'), xpi);
-
 const kitFiles = ['README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'CHANGELOG.md', 'install.cjs', 'Install JazzTube.cmd'];
-const kit = [
-  ...kitFiles.map(name => ({ name, data: fs.readFileSync(path.join(root, name)) })),
+const nativeFiles = [
   // Never package machine-specific native host configuration or launchers.
   ...['host.cjs', 'process.cjs', 'media.cjs', 'fsrcnnx.glsl'].map(file => {
     const name = 'companion/' + file;
@@ -92,6 +88,21 @@ const kit = [
     if (!fs.lstatSync(full).isFile()) throw new Error('Refusing to package non-regular file: ' + name);
     return { name, data: fs.readFileSync(full) };
   }),
+];
+const companionZip = zip(sorted([
+  ...nativeFiles,
+  ...walk(path.join(root, 'licenses'), 'licenses/'),
+  ...['install.cjs', 'Install JazzTube.cmd'].map(name => ({name, data: fs.readFileSync(path.join(root, name))})),
+  {name: 'README.md', data: fs.readFileSync(path.join(root, 'COMPANION.md'))}
+]));
+const xpi = zip(sorted([
+  ...walk(path.join(root, 'extension')),
+  {name: 'setup/JazzTube-Companion.zip', data: companionZip}
+]));
+fs.writeFileSync(path.join(dist, 'JazzTube.xpi'), xpi);
+const kit = [
+  ...kitFiles.map(name => ({ name, data: fs.readFileSync(path.join(root, name)) })),
+  ...nativeFiles,
   ...walk(path.join(root, 'extension'), 'extension/'),
   ...walk(path.join(root, 'licenses'), 'licenses/'),
   ...walk(path.join(root, 'tests'), 'tests/'),

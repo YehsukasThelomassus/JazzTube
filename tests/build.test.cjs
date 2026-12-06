@@ -16,7 +16,7 @@ test('distribution kit excludes machine-specific native companion files', { skip
       fs.mkdirSync(path.join(temp, dir));
     }
     fs.copyFileSync(script, path.join(temp, 'scripts', 'build.cjs'));
-    for (const file of ['README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'CHANGELOG.md', 'install.cjs', 'Install JazzTube.cmd']) {
+    for (const file of ['README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'CHANGELOG.md', 'COMPANION.md', 'install.cjs', 'Install JazzTube.cmd']) {
       fs.writeFileSync(path.join(temp, file), '');
     }
     for (const file of ['package.json', 'extension/manifest.json']) {

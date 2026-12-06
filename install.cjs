@@ -25,7 +25,7 @@ function getTool(name, id, optional = false) {
   let found = executable(name);
   if (!found && win) {
     console.log('Installing ' + name + ' with Windows Package Manager ...');
-    const result = spawnSync('winget.exe', ['install', '--id', id, '--exact', '--source', 'winget', '--accept-package-agreements', '--accept-source-agreements'], { stdio: 'inherit' });
+    const result = spawnSync('winget.exe', ['install', '--id', id, '--exact', '--source', 'winget'], { stdio: 'inherit' });
     found = executable(name);
     if (!found && !optional) throw new Error('Install ' + id + ' with WinGet, open a fresh terminal, and run setup again. ' + (result.error?.message || ''));
   }
@@ -67,7 +67,7 @@ function install() {
   fs.writeFileSync(manifest, JSON.stringify({ name: hostName, description:'JazzTube media processor',
     type:'stdio', path:launcher, allowed_extensions:[hostId] }, null, 2));
   if (win) registry(['ADD', key, '/ve', '/t', 'REG_SZ', '/d', manifest, '/f']);
-  console.log('\nCompanion ready. Files will be saved in ' + output + '\nLoad the Firefox extension as described in README.md.');
+  console.log('\nCompanion ready. Files will be saved in ' + output + '\nOpen JazzTube in Firefox and click Check connection.');
 }
 try {
   if (process.argv[2] === '--uninstall') {

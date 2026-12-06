@@ -15,11 +15,13 @@ JazzTube adds a download control to YouTube videos and Shorts in desktop Firefox
 
 ## Download
 
-Get **JazzTube-1.0.0.zip** (the full kit) from the [latest release](https://github.com/YehsukasThelomassus/JazzTube/releases/latest). Each release also lists `JazzTube.xpi` on its own and a `SHA256SUMS.txt` file for checking the downloads.
+Get **JazzTube-1.0.2.zip** (the full kit) from the [latest release](https://github.com/YehsukasThelomassus/JazzTube/releases/latest). Each release also lists `JazzTube.xpi` on its own and a `SHA256SUMS.txt` file for checking the downloads.
+
+After upgrading, rerun the companion installer and select **Check connection** in Setup. Click a saved video title in Activity to open it in your default media player.
 
 ## Install on Windows
 
-1. Download **JazzTube-1.0.0.zip** from the [latest release](https://github.com/YehsukasThelomassus/JazzTube/releases/latest) and extract the whole kit to a local folder.
+1. Download **JazzTube-1.0.2.zip** from the [latest release](https://github.com/YehsukasThelomassus/JazzTube/releases/latest) and extract the whole kit to a local folder.
 2. Double-click **Install JazzTube.cmd**. Setup registers the local processor for your Windows account and uses WinGet to install missing tools. It requires Node.js 22 or newer, yt-dlp, FFmpeg and ffprobe. It also looks for aria2 for parallel HTTP transfers. If an older Node.js is already installed, update it and run setup again.
 3. In Firefox 140 or newer, install [JazzTube from Firefox Add-ons](https://addons.mozilla.org/addon/jazztube/).
 4. Open a YouTube video. Click **JazzTube** beside the video actions or use its Firefox toolbar button. **Connected** means the local processor is available. Click **Download video** or **Download & upscale**.

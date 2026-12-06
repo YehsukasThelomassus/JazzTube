@@ -4,9 +4,25 @@ const call = (action, data = {}) => browser.runtime.sendMessage({action, ...data
 const tabParam = new URLSearchParams(location.search).get('tab');
 const tabId = tabParam && /^\d+$/.test(tabParam) ? Number(tabParam) : undefined;
 let video = null, prefs = Jazz.prefs({}), jobs = [], connection = 'checking', sending = false;
+let legacyCompanion = false;
+let kitPending = false;
+async function prepareKit() {
+  const link = $('companionKit');
+  if (kitPending || link.hasAttribute('href')) return;
+  kitPending = true;
+  try {
+    const response = await fetch(browser.runtime.getURL('setup/JazzTube-Companion.zip'));
+    if (!response.ok) throw new Error('Could not read the bundled companion. Reopen JazzTube and try again.');
+    const bytes = await response.arrayBuffer();
+    link.href = URL.createObjectURL(new Blob([bytes], {type:'application/zip'}));
+    link.textContent = 'Download companion ZIP';
+  } catch (error) { warn(error); }
+  finally { kitPending = false; }
+}
 function warn(error) { $('alert').textContent = error.message || String(error); $('alert').hidden = false; }
 function view(which) {
   $('alert').hidden = true;
+  if (which === 'help') prepareKit();
   for (const id of ['export','activity','help']) {
     $(id + 'View').hidden = id !== which;
     if (id === which) $(id + 'Tab').setAttribute('aria-current','page');
@@ -38,9 +54,13 @@ function jobRow(j) {
   const phase = element('b',''), stop = element('button','Cancel');
   stop.onclick = () => call('cancel',{id:j.id}).catch(warn);
   const title = element('h3',''), detail = element('p',''), file = element('small','');
+  const label = element('span',''), play = element('button','');
+  play.className = 'playTitle';
+  play.onclick = () => openItem('play', j.id);
+  title.append(label, play);
   const bar = document.createElement('progress'); bar.max = 100;
   top.append(phase,stop); row.append(top,title,bar,detail,file);
-  return { row,phase,stop,title,bar,detail,file };
+  return { row,phase,stop,label,play,bar,detail,file };
 }
 function drawJobs() {
   const active = jobs.filter(j => Jazz.active.includes(j.state)).length;
@@ -65,7 +85,12 @@ function drawJobs() {
     if (list.children[index] !== n.row) list.insertBefore(n.row,list.children[index] || null);
     const busy = Jazz.active.includes(j.state);
     const percent = typeof j.percent === 'number' ? ' · ' + Math.floor(j.percent) + '%' : '';
-    n.phase.textContent = j.phase + percent; n.title.textContent = j.title;
+    n.phase.textContent = j.phase + percent; n.label.textContent = j.title;
+    const playable = j.state === 'Saved' && Boolean(j.file);
+    n.play.hidden = !playable; n.label.hidden = playable;
+    n.play.textContent = j.title;
+    n.play.setAttribute('aria-label', 'Play ' + j.title + ' in your default media player');
+    n.play.title = 'Open in default media player';
     n.stop.hidden = !busy || j.state === 'Cancelling';
     n.stop.setAttribute('aria-label','Cancel ' + j.title);
     n.bar.hidden = !busy; n.bar.setAttribute('aria-label',j.phase);
@@ -84,7 +109,8 @@ async function check() {
   $('connection').dataset.state = connection;
   $('connection').lastElementChild.textContent = connection === 'ready' ? 'Connected' : 'Setup needed';
   $('helpState').textContent = connection === 'ready' ? 'Connected. Files save to ' + r.output + '.' : r?.detail || 'Run the companion installer and reconnect.';
-  $('destination').title = r?.output || '';
+  legacyCompanion = connection === 'ready' && !r.desktopOpen;
+  if (r?.output) $('destination').textContent = r.output;
   $('recheck').disabled = false; drawPrefs();
 }
 for (const tab of ['export','activity','help']) $(tab + 'Tab').onclick = () => view(tab);
@@ -97,7 +123,15 @@ $('audio').onchange = e => settings({audio:e.target.value});
 $('engine').onchange = e => settings({engine:e.target.value});
 $('recheck').onclick = () => check().catch(warn);
 $('clear').onclick = () => call('clear').catch(warn);
-$('folder').onclick = async () => { try { const r = await call('folder'); if (r?.type !== 'opened') warn(r?.detail || 'Could not open folder.'); } catch(e) { warn(e); } };
+async function openItem(action, id) {
+  $('alert').hidden = true;
+  try {
+    if (legacyCompanion) throw new Error('Open Setup and reinstall the bundled companion to enable folder and player opening. Then check the connection again.');
+    const reply = await call(action, {id});
+    if (reply?.type !== 'opened') throw new Error(reply?.detail || 'Could not open this item.');
+  } catch (error) { warn(error); }
+}
+$('folder').onclick = () => openItem('folder');
 $('start').onclick = async () => {
   if (connection !== 'ready') { view('help'); return; }
   if (!video || sending) return;
