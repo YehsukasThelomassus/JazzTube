@@ -18,21 +18,38 @@ function send(message) {
 }
 async function config() {
   const settings = JSON.parse((await fs.readFile(path.join(__dirname, 'config.json'), 'utf8')).replace(/^\uFEFF/, ''));
+  if (!path.isAbsolute(settings.output)) throw new Error('Invalid download folder in companion configuration.');
+  return settings;
+}
+async function checkTools(settings) {
   for (const key of ['ffmpeg', 'ffprobe', 'ytdlp']) {
     if (!path.isAbsolute(settings[key])) throw new Error('Run the JazzTube companion installer.');
     await fs.access(settings[key]).catch(() => { throw new Error('Missing ' + key + '. Run the companion installer again.'); });
   }
-  if (!path.isAbsolute(settings.output)) throw new Error('Invalid download folder in companion configuration.');
-  return settings;
 }
-async function openFolder(folder) {
-  await fs.mkdir(folder, { recursive: true });
-  const app = process.platform === 'win32' ? path.join(process.env.SystemRoot, 'explorer.exe') :
+async function savedFile(folder, file) {
+  if (typeof file !== 'string' || !path.isAbsolute(file) ||
+      path.relative(folder, path.dirname(file)) !== '' ||
+      path.extname(file).toLowerCase() !== '.mkv' ||
+      (process.platform === 'win32' && /[:]/.test(path.basename(file)))) {
+    throw new Error('This export is outside the configured download folder.');
+  }
+  const stat = await fs.lstat(file).catch(() => null);
+  if (!stat?.isFile()) throw new Error('This saved video was moved or deleted. Open the download folder to locate it.');
+  return file;
+}
+async function openTarget(target) {
+  const windows = process.platform === 'win32';
+  const app = windows ? path.join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe') :
     process.platform === 'darwin' ? '/usr/bin/open' : 'xdg-open';
-  await new Promise((ok, fail) => {
-    const child = spawn(app, [folder], { stdio: 'ignore', detached: true, windowsHide: true });
-    child.once('error', fail);
-    child.once('spawn', () => { child.unref(); ok(); });
+  // Ask the desktop shell to open the item using the user's own association.
+  const args = windows ? ['-NoProfile', '-NonInteractive', '-Command',
+    "$ErrorActionPreference='Stop'; (New-Object -ComObject Shell.Application).ShellExecute($env:JAZZTUBE_OPEN_TARGET, '', '', 'open', 1)"] : [target];
+  await new Promise((resolve, reject) => {
+    const child = spawn(app, args, { stdio: 'ignore', windowsHide: true,
+      env: windows ? { ...process.env, JAZZTUBE_OPEN_TARGET: target } : process.env });
+    child.once('error', reject);
+    child.once('close', code => code === 0 ? resolve() : reject(new Error('The system could not open this item. Check the default application and try again.')));
   });
 }
 async function receive(m) {
@@ -42,9 +59,11 @@ async function receive(m) {
   controller = new AbortController();
   try {
     const t = await config();
-    if (m.action === 'check') send({ type: 'ready', output: t.output, range: Boolean(t.aria2) });
-    else if (m.action === 'folder') { await openFolder(t.output); send({ type: 'opened' }); }
+    if (m.action === 'check') { await checkTools(t); send({ type: 'ready', output: t.output, desktopOpen: true, range: Boolean(t.aria2) }); }
+    else if (m.action === 'folder') { await fs.mkdir(t.output, { recursive: true }); await openTarget(t.output); send({ type: 'opened' }); }
+    else if (m.action === 'play') { await openTarget(await savedFile(t.output, m.file)); send({ type: 'opened' }); }
     else if (m.action === 'start') {
+      await checkTools(t);
       const result = await download(t, m, controller.signal, p => send({ ...p, type: 'progress' }));
       send({ type: 'done', ...result });
     } else throw new Error('Unknown JazzTube operation.');

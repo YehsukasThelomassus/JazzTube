@@ -26,8 +26,24 @@
   <p class="fine">The optional FLAC track resamples existing audio. The original stays the default track.</p></div></details>
   <button id="start" class="primary" disabled><svg><use href="#i-down"/></svg><span>Download video</span></button>
   <p class="footnote" id="destination">Downloads / JazzTube</p>
+  <p class="exportPrivacy">On download, your local companion requests the selected video ID from YouTube.</p>
 </section>
 <section id="activityView" hidden><div class="sectionHead"><h1>Activity</h1><button id="clear" class="textButton" hidden>Clear history</button></div><div id="list"></div><button id="folder" class="secondary"><svg><use href="#i-folder"/></svg>Open download folder</button></section>
-<section id="helpView" hidden><div class="sectionHead"><h1>Local companion</h1></div><p class="intro">JazzTube sends the selected video ID to a processor on this computer when you start a download.</p><ol class="steps"><li><b>Install the processor</b><p>Extract the JazzTube kit. On Windows, run <code>Install JazzTube.cmd</code>. On macOS or Linux, follow the kit’s README.</p></li><li><b>Check the connection</b><p id="helpState">Checking the companion…</p></li></ol><button id="recheck" class="secondary">Check connection</button><details class="notes"><summary>How quality is handled</summary><p>Auto tries the FSRCNNX neural shader on compatible GPUs for enlargements above 1.3×. Smaller enlargements use EWA Lanczos. Spline36 is the CPU fallback.</p><p>HDR, wide-gamut and certain unusual formats keep their original video. Finished exports appear in Activity with the method used.</p></details></section>
+<section id="helpView" hidden>
+  <div class="sectionHead"><h1>Local companion</h1></div>
+  <p class="intro">The companion downloads from YouTube and processes media on this computer.</p>
+  <ol class="steps">
+    <li><b>Download and extract the kit</b>
+      <p><a id="companionKit" download="JazzTube-Companion.zip">Preparing companion ZIP…</a></p></li>
+    <li><b>Install the processor</b>
+      <p>On Windows, run <code>Install JazzTube.cmd</code>. Setup registers the companion for your account and uses WinGet for missing tools. For macOS or Linux, follow the included README.</p></li>
+    <li><b>Check the connection</b><p id="helpState">Checking the companion…</p></li>
+  </ol>
+  <button id="recheck" class="secondary">Check connection</button>
+  <details class="notes"><summary>How quality is handled</summary>
+    <p>Auto tries the FSRCNNX neural shader on compatible GPUs for enlargements above 1.3×. Smaller enlargements use EWA Lanczos. Spline36 is the CPU fallback.</p>
+    <p>HDR, wide-gamut and certain unusual formats keep their original video. Finished exports appear in Activity with the method used.</p></details>
+  <p class="helpLinks"><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
+</section>
 <p id="alert" role="alert" hidden></p>
 </main></body></html>

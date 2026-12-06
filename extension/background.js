@@ -51,7 +51,8 @@ function pump() {
       else if (m.type === 'error') end('Failed', { detail:m.detail });
     });
     current.onDisconnect.addListener(() => end('Failed', { detail:current.error?.message || 'The companion disconnected.' }));
-    current.postMessage({ action:'start', videoId:j.videoId, ...j.spec });
+    const { target, engine, audio, lanes } = j.spec;
+    current.postMessage({ action:'start', videoId:j.videoId, target, engine, audio, lanes });
   } catch (e) { end('Failed', { detail:e.message }); }
 }
 async function tabInfo(tabId) {
@@ -73,8 +74,14 @@ async function handle(m, sender) {
   }
   if (sender.url?.split('?')[0] !== browser.runtime.getURL('studio.html')) return;
   if (m.action === 'state') return { jobs, prefs, video:await tabInfo(m.tabId) };
-  if (m.action === 'check' || m.action === 'folder') {
-    try { return await browser.runtime.sendNativeMessage(HOST, {action:m.action}); }
+  if (m.action === 'check' || m.action === 'folder' || m.action === 'play') {
+    const request = {action:m.action};
+    if (m.action === 'play') {
+      const job = jobs.find(j => j.id === m.id && j.state === 'Saved');
+      if (!job?.file) return {type:'error', detail:'This saved export is no longer in Activity.'};
+      request.file = job.file;
+    }
+    try { return await browser.runtime.sendNativeMessage(HOST, request); }
     catch { return {type:'error', detail:'Install the JazzTube companion, then check the connection again.'}; }
   }
   if (m.action === 'prefs') { prefs = Jazz.prefs(m.prefs); await save(); return {ok:true}; }

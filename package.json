@@ -1,6 +1,6 @@
 {
   "name": "jazztube",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "private": true,
   "description": "Firefox add-on and local companion that saves YouTube videos at source quality or upscales them locally with the original audio.",
   "license": "MIT",

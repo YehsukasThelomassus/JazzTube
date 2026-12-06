@@ -22,7 +22,18 @@
       css.textContent = ':host{display:inline-flex!important;vertical-align:middle;margin:0 6px;flex-shrink:0}:host([floating]){position:fixed;bottom:22px;right:22px;z-index:2000}button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:7px;padding:0 15px;height:36px;border-radius:20px;background:#c6ff6a;color:#182118;font:700 14px/1 system-ui,sans-serif;letter-spacing:-.3px}button:hover{background:#d4ff97}button:focus-visible{outline:3px solid #599437;outline-offset:3px}svg{width:17px;height:17px}';
       const b = document.createElement('button');
       b.type = 'button'; b.title = 'Open JazzTube download studio';
-      b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="m3 13-1 5m8-11-2 12m9-16-2 12m7-7-1 5"/></svg>JazzTube';
+      const ns = 'http://www.w3.org/2000/svg';
+      const icon = document.createElementNS(ns,'svg');
+      icon.setAttribute('viewBox','0 0 24 24');
+      icon.setAttribute('aria-hidden','true');
+      const strokes = document.createElementNS(ns,'path');
+      strokes.setAttribute('d','m3 13-1 5m8-11-2 12m9-16-2 12m7-7-1 5');
+      strokes.setAttribute('fill','none');
+      strokes.setAttribute('stroke','currentColor');
+      strokes.setAttribute('stroke-linecap','round');
+      strokes.setAttribute('stroke-width','2.7');
+      icon.append(strokes);
+      b.append(icon,'JazzTube');
       b.addEventListener('click', e => { if (e.isTrusted) browser.runtime.sendMessage({ action:'openStudio' }).catch(() => {}); });
       root.append(css,b);
     }

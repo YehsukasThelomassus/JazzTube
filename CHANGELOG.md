@@ -2,6 +2,13 @@
 
 All notable changes to JazzTube are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-06
+
+- Open saved videos in the default media player from Activity.
+- Fix the download folder launcher on Windows and allow browsing exports even if a media tool is unavailable.
+- Show the configured destination and report moved or deleted exports.
+- Bundle the companion download and privacy page introduced in the Firefox distribution. Rerun the companion installer after upgrading.
+
 ## [1.0.0] - 2026-12-03
 
 First public release.
