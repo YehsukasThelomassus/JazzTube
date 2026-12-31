@@ -1,8 +1,8 @@
-name: Release
+name: Publish verified JazzTube 1.1.0
 
 on:
   push:
-    tags: ['v*']
+    branches: ['publish/v1.1.0']
 
 permissions:
   contents: read
@@ -18,19 +18,26 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
+          ref: f652bdb065f851d779e14e3d744f43b6d4c06edb
           persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
-      - name: Verify release tag
+      - name: Verify release version and revision
         run: |
           version=$(node -p "require('./package.json').version")
-          test "$GITHUB_REF_NAME" = "v$version"
+          test "$version" = "1.1.0"
+          test "$(git rev-parse HEAD)" = "f652bdb065f851d779e14e3d744f43b6d4c06edb"
       - run: npm test
       - run: npm run build
       - name: Verify asset checksums
         working-directory: dist
-        run: sha256sum --strict -c SHA256SUMS.txt
+        run: |
+          sha256sum --strict -c SHA256SUMS.txt
+          echo "86d14e87ac9ac8220ee95091c3303f6caf4f096f9f8951e07d652769a5f9bfc3  JazzTube.xpi" | sha256sum --strict -c -
+          echo "7245b2787614811e90ba47fedf74de3a202d7c34036eb7af33314448a9b3faac  JazzTube-1.1.0.zip" | sha256sum --strict -c -
+          echo "a0f860cb016da6a6a09440682f8a63c0d03f8198a2857c780aff1e912f9dcba3  JazzTube-1.1.0-source.zip" >> SHA256SUMS.txt
+          sha256sum --strict -c SHA256SUMS.txt
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: release-dist
@@ -50,6 +57,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
+          ref: f652bdb065f851d779e14e3d744f43b6d4c06edb
           persist-credentials: false
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
@@ -61,7 +69,8 @@ jobs:
         run: |
           set -euo pipefail
           (cd dist && sha256sum --strict -c SHA256SUMS.txt)
-          version="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" \
-            dist/JazzTube.xpi "dist/JazzTube-$version.zip" dist/SHA256SUMS.txt \
-            --verify-tag --title "JazzTube $version" --notes-file CHANGELOG.md
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "f652bdb065f851d779e14e3d744f43b6d4c06edb"
+          sed -n '/^## \[1\.1\.0\]/,/^## \[1\.0\.2\]/{ /^## /!p; }' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create v1.1.0 --target f652bdb065f851d779e14e3d744f43b6d4c06edb \
+            dist/JazzTube.xpi dist/JazzTube-1.1.0.zip dist/JazzTube-1.1.0-source.zip dist/SHA256SUMS.txt \
+            --title "JazzTube 1.1.0" --notes-file "$RUNNER_TEMP/notes.md"
