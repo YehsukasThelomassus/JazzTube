@@ -79,10 +79,14 @@ function walk(dir, prefix = '') {
 const sorted = list => list.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 
 fs.mkdirSync(dist, { recursive: true });
-const kitFiles = ['README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'CHANGELOG.md', 'install.cjs', 'Install JazzTube.cmd'];
+// Keep the Windows launcher byte-identical across LF and CRLF checkouts.
+const readKit = name => name.endsWith('.cmd') ?
+  Buffer.from(fs.readFileSync(path.join(root,name),'utf8').replace(/\r?\n/g,'\r\n')) :
+  fs.readFileSync(path.join(root,name));
+const kitFiles = ['scripts/build.cjs', 'package.json', 'COMPANION.md', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'CHANGELOG.md', 'install.cjs', 'Install JazzTube.cmd'];
 const nativeFiles = [
   // Never package machine-specific native host configuration or launchers.
-  ...['host.cjs', 'process.cjs', 'media.cjs', 'fsrcnnx.glsl'].map(file => {
+  ...['host.cjs', 'process.cjs', 'media.cjs', 'fsrcnnx.glsl', 'artcnn.glsl'].map(file => {
     const name = 'companion/' + file;
     const full = path.join(root, name);
     if (!fs.lstatSync(full).isFile()) throw new Error('Refusing to package non-regular file: ' + name);
@@ -92,7 +96,7 @@ const nativeFiles = [
 const companionZip = zip(sorted([
   ...nativeFiles,
   ...walk(path.join(root, 'licenses'), 'licenses/'),
-  ...['install.cjs', 'Install JazzTube.cmd'].map(name => ({name, data: fs.readFileSync(path.join(root, name))})),
+  ...['install.cjs', 'Install JazzTube.cmd'].map(name => ({name, data: readKit(name)})),
   {name: 'README.md', data: fs.readFileSync(path.join(root, 'COMPANION.md'))}
 ]));
 const xpi = zip(sorted([
@@ -101,13 +105,14 @@ const xpi = zip(sorted([
 ]));
 fs.writeFileSync(path.join(dist, 'JazzTube.xpi'), xpi);
 const kit = [
-  ...kitFiles.map(name => ({ name, data: fs.readFileSync(path.join(root, name)) })),
+  ...kitFiles.map(name => ({ name, data: readKit(name) })),
   ...nativeFiles,
   ...walk(path.join(root, 'extension'), 'extension/'),
   ...walk(path.join(root, 'licenses'), 'licenses/'),
   ...walk(path.join(root, 'tests'), 'tests/'),
   { name: 'JazzTube.xpi', data: xpi }
 ];
+fs.writeFileSync(path.join(dist, 'JazzTube-' + version + '-source.zip'), zip(sorted(kit.filter(e => e.name !== 'JazzTube.xpi'))));
 const kitName = 'JazzTube-' + version + '.zip';
 const kitZip = zip(sorted(kit));
 fs.writeFileSync(path.join(dist, kitName), kitZip);

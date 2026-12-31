@@ -11,3 +11,15 @@ nav{gap:21px;border-bottom:1px solid var(--line);margin:13px 0 14px}nav button{f
 .exportPrivacy{font-size:10px;line-height:1.45;text-align:center;color:var(--muted);max-width:330px;margin:6px auto 0}.steps a,.helpLinks a{color:var(--lime);text-underline-offset:3px}.helpLinks{margin:12px 0;font-size:12px}.policy p{margin:16px 0;color:var(--muted)}.policy h1{font-size:23px;margin-top:12px}.policy{padding:24px}
 
 .playTitle { color:inherit; font:inherit; text-align:left; background:transparent; border:0; padding:0; cursor:pointer; text-decoration:underline; text-underline-offset:.2em; }
+
+.mode{grid-template-columns:1.12fr 1fr 1fr}
+.mode button{gap:4px;padding:4px;line-height:1.25}
+#qualityRow{display:flex;align-items:center;justify-content:space-between;margin:9px 0 12px;font-size:12px}
+#helpState{font-size:12px;padding:12px 0;color:#d4e4cd;overflow-wrap:anywhere}
+#quick{margin-top:12px;color:var(--lime)}
+.notes summary::after{content:"+";margin-left:auto;color:var(--lime)}
+.notes[open] summary::after{content:"−"}
+.footnote,#alert{overflow-wrap:anywhere}
+#targetRow + .audioRow{margin-bottom:10px}
+.settings select{min-width:0}
+@media(max-width:375px){.mode button svg{display:none}.mode button{font-size:12px}}

@@ -1,12 +1,29 @@
 'use strict';
 (() => {
+  if (globalThis.jazzTubeMounted) return;
+  globalThis.jazzTubeMounted = true;
   let host;
   let scheduled = false;
+  function sources(id) {
+    // Firefox Xrays hide page-defined player properties. Copy only validated
+    // primitives out of each response. Never inject or evaluate player code.
+    const readers = [
+      () => document.querySelector('#movie_player')?.wrappedJSObject?.getPlayerResponse?.(),
+      () => window.wrappedJSObject?.ytInitialPlayerResponse
+    ];
+    for (const read of readers) {
+      try {
+        const result = Jazz.formats(read(), id);
+        if (result?.single || result?.pair) return result;
+      } catch { /* Player still loading or page access unavailable. */ }
+    }
+    return {};
+  }
   function context() {
     const videoId = Jazz.videoId(location.href);
     if (!videoId) return null;
     const owner = document.querySelector('#owner #channel-name a, ytm-slim-owner-renderer .slim-owner-channel-name');
-    return { videoId, title: document.title.replace(/^\(\d+\)\s*/, '').replace(/\s*[-–]\s*YouTube\s*$/, '').trim() || 'YouTube video',
+    return { videoId, sources:sources(videoId), title: document.title.replace(/^\(\d+\)\s*/, '').replace(/\s*[-–]\s*YouTube\s*$/, '').trim() || 'YouTube video',
       channel: location.pathname === '/watch' ? owner?.textContent.trim().slice(0, 100) : '' };
   }
   browser.runtime.onMessage.addListener(m => m?.action === 'context' ? Promise.resolve(context()) : undefined);

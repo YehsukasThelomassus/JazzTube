@@ -47,7 +47,7 @@ test('Actual encodes preserve audio packets, provide FLAC, and keep frame timing
   const audioHash = await aPackets(source), originalTimes = await times(source);
   const copy = await media.enhance(tools,{...spec,target:0,audio:'original'},source,dir,info,signal,()=>{});
   assert.equal(copy.file,source);
-  for (const mode of ['cpu','auto']) {
+  for (const mode of ['cpu','auto','artcnn']) {
     const result = await media.enhance(tools,{...spec,engine:mode},source,dir,info,signal,()=>{});
     const out = await media.inspect(tools,result.file,signal);
     assert.deepEqual([out.video.width,out.video.height],[1920,1080]);
@@ -60,13 +60,14 @@ test('Actual encodes preserve audio packets, provide FLAC, and keep frame timing
     assert.equal(targetTimes.length,originalTimes.length);
     originalTimes.forEach((v,i)=>assert.ok(Math.abs((v-originalTimes[0])-(targetTimes[i]-targetTimes[0])) < 0.002));
     t.diagnostic(mode + ' used ' + result.note);
-    if (result.note.includes('FSRCNNX')) {
-      const args = media.renderArgs(source, 'unused.mkv', info, media.videoPlan(info.video,1080), 'gpu', false);
+    if (/^(FSRCNNX|ArtCNN)/.test(result.note)) {
+      const art = result.note.startsWith('ArtCNN');
+      const args = media.renderArgs(source, 'unused.mkv', info, media.videoPlan(info.video,1080), art ? 'artcnn' : 'gpu', false);
       const filter = args[args.indexOf('-vf') + 1];
       const hashFrame = vf => run(tools.ffmpeg,['-hide_banner','-loglevel','error','-init_hw_device','vulkan=jt',
         '-filter_hw_device','jt','-i',source,'-vf',vf,'-frames:v','1','-an','-f','framemd5','-'],
         {cwd:path.resolve(__dirname,'../companion'),capture:true});
-      assert.notEqual(await hashFrame(filter), await hashFrame(filter.replace(':custom_shader_path=fsrcnnx.glsl','')));
+      assert.notEqual(await hashFrame(filter), await hashFrame(filter.replace(/:custom_shader_path=\w+\.glsl/,'')));
     }
   }
   const alternate = await media.enhance(tools,{...spec,target:0},source,dir,info,signal,()=>{});

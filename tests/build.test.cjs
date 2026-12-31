@@ -22,7 +22,7 @@ test('distribution kit excludes machine-specific native companion files', { skip
     for (const file of ['package.json', 'extension/manifest.json']) {
       fs.writeFileSync(path.join(temp, file), JSON.stringify({ version: '1.0.0' }));
     }
-    for (const file of ['host.cjs', 'process.cjs', 'media.cjs', 'fsrcnnx.glsl', 'config.json', 'launch.bat', 'launch.sh', 'unexpected.txt']) {
+    for (const file of ['host.cjs', 'process.cjs', 'media.cjs', 'fsrcnnx.glsl', 'artcnn.glsl', 'config.json', 'launch.bat', 'launch.sh', 'unexpected.txt']) {
       fs.writeFileSync(path.join(temp, 'companion', file), 'fixture');
     }
     const result = spawnSync(process.execPath, [path.join(temp, 'scripts', 'build.cjs')], { encoding: 'utf8' });
@@ -31,7 +31,7 @@ test('distribution kit excludes machine-specific native companion files', { skip
     for (const file of ['config.json', 'launch.bat', 'launch.sh', 'unexpected.txt']) {
       assert.equal(archive.includes(Buffer.from('companion/' + file)), false, file);
     }
-    for (const file of ['host.cjs', 'process.cjs', 'media.cjs', 'fsrcnnx.glsl']) {
+    for (const file of ['host.cjs', 'process.cjs', 'media.cjs', 'fsrcnnx.glsl', 'artcnn.glsl']) {
       assert.equal(archive.includes(Buffer.from('companion/' + file)), true, file);
     }
   } finally {

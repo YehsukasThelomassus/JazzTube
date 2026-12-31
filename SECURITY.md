@@ -12,10 +12,11 @@ Include the JazzTube version, Firefox version, operating system and steps to rep
 
 ## Design notes
 
-- The extension only talks to the native companion registered for its add-on ID (`jazztube@local.studio`).
+- Firefox exports accept only validated HTTPS Google Video playback URLs. The split-track path omits credentials, rejects redirects and limits combined input to 256 MiB. JazzTube stores no media URLs in its Activity history. Firefox maintains separate download records.
+- Native exports only use the companion registered for the add-on ID (`jazztube@local.studio`).
 - The companion accepts a strict request schema: an 11-character YouTube video ID and whitelisted export settings. Messages larger than 64 KiB close the connection.
 - External tools are started without a shell, with absolute paths recorded at install time. yt-dlp runs with `--ignore-config` and `--no-plugin-dirs`.
-- JazzTube does not read browser cookies or upload media for remote processing. A user-initiated export passes the video ID and export preferences to the local native companion; yt-dlp communicates with YouTube and its delivery services. Settings and recent export history are stored in the Firefox profile.
+- JazzTube does not read browser cookies or upload media for remote processing. A user-initiated companion export passes the video ID and export preferences to the local native companion; yt-dlp communicates with YouTube and its delivery services. Settings and recent export history are stored in the Firefox profile.
 
 ## Safe installation
 
