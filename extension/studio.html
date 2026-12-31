@@ -10,38 +10,42 @@
 <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 0 1 4.5.5c0 1.8-2.3 1.9-2.3 3.8m0 3h.01"/></symbol>
 </defs></svg>
 <main>
-<header><div class="brand"><img src="mark.svg" alt="" width="34" height="34"><span>JazzTube</span></div><button id="connection" class="health" title="Local companion connection"><i></i><span>Checking</span></button></header>
+<header><div class="brand"><img src="mark.svg" alt="" width="34" height="34"><span>JazzTube</span></div><button id="connection" class="health" title="Export method and help"><i></i><span>Firefox</span></button></header>
 <nav aria-label="Studio views"><button id="exportTab" aria-current="page">Export</button><button id="activityTab">Activity <span id="count" hidden></span></button><button id="helpTab" aria-label="Setup and help" title="Setup and help"><svg><use href="#i-help"/></svg></button></nav>
 <section id="exportView">
   <article class="sleeve"><div class="pressing" aria-hidden="true"><div class="label"><i></i></div></div><div class="recordText"><div class="overline"><b></b> <span id="sourceLabel">VIDEO SOURCE</span></div><h1 id="videoTitle">Open a YouTube video</h1><p id="creator">Choose a video or Short to export.</p></div></article>
-  <div class="labelRow"><h2>Video output</h2><span class="format">MKV</span></div>
-  <div class="mode" role="group" aria-label="Video output"><button id="original" aria-pressed="true"><svg><use href="#i-down"/></svg>Original</button><button id="upscale" aria-pressed="false"><svg><use href="#i-stack"/></svg>Upscale</button></div>
-  <p class="hint" id="videoHint">Best available streams, with no re-encoding.</p>
+  <div class="labelRow"><h2>Video output</h2><span class="format" id="format">Auto</span></div>
+  <div class="mode" role="group" aria-label="Video output"><button id="original" aria-pressed="true"><svg><use href="#i-down"/></svg>Download</button><button id="best" aria-pressed="false">Best MKV</button><button id="upscale" aria-pressed="false"><svg><use href="#i-stack"/></svg>Upscale</button></div>
+  <p class="hint" id="videoHint" aria-live="polite">Checking the current video…</p>
+  <div id="qualityRow" hidden><label for="quality">Firefox quality</label><select id="quality"></select></div>
   <div id="targetRow" hidden><label for="target">Fit within</label><select id="target"><option value="1080">Full HD · 1080p</option><option value="1440">QHD · 1440p</option><option value="2160">4K UHD · 2160p</option><option value="4320">8K UHD · 4320p</option></select></div>
   <div class="audioRow"><span class="sound"><svg><use href="#i-wave"/></svg></span><div><h2>Original audio</h2><p id="audioNote">Stream copy · always included</p></div><svg class="check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg></div>
   <details id="advanced"><summary><svg><use href="#i-slider"/></svg>Export settings<svg class="caret"><use href="#i-chevron"/></svg></summary><div class="settings">
   <label for="audio">Audio tracks</label><select id="audio"><option value="original">Original only</option><option value="flac">Original + 96 kHz FLAC</option></select>
   <label for="lanes">Parallel transfers</label><select id="lanes"><option value="4">4 connections</option><option value="8">8 connections</option><option value="16">16 connections</option></select>
-  <label for="engine">Upscale engine</label><select id="engine"><option value="auto">Auto · prefer neural GPU</option><option value="cpu">Spline36 · CPU</option></select>
+  <label for="engine">Upscale engine</label><select id="engine"><option value="auto">Auto · prefer neural GPU</option><option value="artcnn">ArtCNN · animation GPU</option><option value="cpu">Spline36 · CPU</option></select>
   <p class="fine">The optional FLAC track resamples existing audio. The original stays the default track.</p></div></details>
   <button id="start" class="primary" disabled><svg><use href="#i-down"/></svg><span>Download video</span></button>
-  <p class="footnote" id="destination">Downloads / JazzTube</p>
-  <p class="exportPrivacy">On download, your local companion requests the selected video ID from YouTube.</p>
+  <p class="footnote" id="destination">Firefox downloads / JazzTube</p>
+  <p class="exportPrivacy" id="privacyNote"></p>
 </section>
 <section id="activityView" hidden><div class="sectionHead"><h1>Activity</h1><button id="clear" class="textButton" hidden>Clear history</button></div><div id="list"></div><button id="folder" class="secondary"><svg><use href="#i-folder"/></svg>Open download folder</button></section>
 <section id="helpView" hidden>
-  <div class="sectionHead"><h1>Local companion</h1></div>
-  <p class="intro">The companion downloads from YouTube and processes media on this computer.</p>
+  <div class="sectionHead"><h1>Download options</h1></div>
+  <p class="intro">Download saves compatible videos in Firefox. Best MKV, FLAC and Upscale use a local companion. It can also handle videos without a compatible Firefox file.</p>
+  <button id="quick" class="secondary" hidden>Use Firefox instead</button>
+  <p id="helpState" role="status">Check the local processor if you already installed it.</p>
+  <button id="recheck" class="secondary">Check connection</button>
+  <details id="setup" class="notes"><summary>Install or repair the companion</summary>
   <ol class="steps">
-    <li><b>Download and extract the kit</b>
+    <li><b>Save the ZIP and choose Extract All</b>
       <p><a id="companionKit" download="JazzTube-Companion.zip">Preparing companion ZIP…</a></p></li>
     <li><b>Install the processor</b>
-      <p>On Windows, run <code>Install JazzTube.cmd</code>. Setup registers the companion for your account and uses WinGet for missing tools. For macOS or Linux, follow the included README.</p></li>
-    <li><b>Check the connection</b><p id="helpState">Checking the companion…</p></li>
-  </ol>
-  <button id="recheck" class="secondary">Check connection</button>
+      <p>On Windows, run <code>Install JazzTube.cmd</code>. Use your normal Windows account. WinGet installs missing tools. If it is unavailable, see README.md inside the kit. For macOS or Linux, follow the included README.</p></li>
+    <li><b>Choose Check connection above</b><p>If setup stops, copy the exact message shown in the installer window.</p></li>
+  </ol></details>
   <details class="notes"><summary>How quality is handled</summary>
-    <p>Auto tries the FSRCNNX neural shader on compatible GPUs for enlargements above 1.3×. Smaller enlargements use EWA Lanczos. Spline36 is the CPU fallback.</p>
+    <p>Auto tries the FSRCNNX neural shader on compatible GPUs for enlargements above 1.3×. For animation, choose ArtCNN C4F32 in Upscale settings. First use may take longer while the GPU compiles the model. Smaller enlargements use EWA Lanczos. Spline36 is the CPU fallback.</p>
     <p>HDR, wide-gamut and certain unusual formats keep their original video. Finished exports appear in Activity with the method used.</p></details>
   <p class="helpLinks"><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
 </section>

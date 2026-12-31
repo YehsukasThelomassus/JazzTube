@@ -1,11 +1,10 @@
 {
   "manifest_version": 2,
   "name": "JazzTube",
-  "version": "1.0.2",
-  "description": "Save YouTube videos with original audio or upscale them locally. Requires the free JazzTube companion available inside the add-on.",
+  "version": "1.1.0",
+  "description": "Save compatible YouTube videos directly in Firefox. Use the optional companion for best-stream MKV, FLAC and local neural upscaling.",
   "permissions": [
     "storage",
-    "nativeMessaging",
     "https://www.youtube.com/*",
     "https://m.youtube.com/*"
   ],
@@ -33,6 +32,7 @@
   "background": {
     "scripts": [
       "common.js",
+      "mp4.js",
       "background.js"
     ],
     "persistent": true
@@ -50,5 +50,10 @@
       "run_at": "document_idle"
     }
   ],
-  "content_security_policy": "script-src 'self'; object-src 'none'; frame-ancestors 'none'"
+  "content_security_policy": "script-src 'self'; object-src 'none'; frame-ancestors 'none'",
+  "optional_permissions": [
+    "downloads",
+    "nativeMessaging",
+    "https://*.googlevideo.com/*"
+  ]
 }

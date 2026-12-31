@@ -23,9 +23,10 @@ async function config() {
 }
 async function checkTools(settings) {
   for (const key of ['ffmpeg', 'ffprobe', 'ytdlp']) {
-    if (!path.isAbsolute(settings[key])) throw new Error('Run the JazzTube companion installer.');
+    if (!settings[key] || !path.isAbsolute(settings[key])) throw new Error('Run the JazzTube companion installer.');
     await fs.access(settings[key]).catch(() => { throw new Error('Missing ' + key + '. Run the companion installer again.'); });
   }
+  if (settings.aria2) await fs.access(settings.aria2).catch(() => { delete settings.aria2; });
 }
 async function savedFile(folder, file) {
   if (typeof file !== 'string' || !path.isAbsolute(file) ||
@@ -59,7 +60,7 @@ async function receive(m) {
   controller = new AbortController();
   try {
     const t = await config();
-    if (m.action === 'check') { await checkTools(t); send({ type: 'ready', output: t.output, desktopOpen: true, range: Boolean(t.aria2) }); }
+    if (m.action === 'check') { await checkTools(t); send({ type: 'ready', output: t.output, desktopOpen: true, artcnn: true, range: Boolean(t.aria2) }); }
     else if (m.action === 'folder') { await fs.mkdir(t.output, { recursive: true }); await openTarget(t.output); send({ type: 'opened' }); }
     else if (m.action === 'play') { await openTarget(await savedFile(t.output, m.file)); send({ type: 'opened' }); }
     else if (m.action === 'start') {

@@ -2,6 +2,14 @@
 
 All notable changes to JazzTube are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2027-01-01
+
+- Save compatible videos in Firefox without installing a companion. See the resolution before downloading, or join compatible separate MP4 tracks locally up to 256 MiB.
+- Request download, media host and native messaging permissions only for the chosen operation. Activity supports cancellation and shows browser downloads in their folder.
+- Keep Best MKV, FLAC and upscaling available through the bundled companion. Reinstall it for the optional ArtCNN C4F32 animation model. Auto stays on FSRCNNX with a CPU fallback.
+- Check Windows extraction, runtime versions, executable launch, shader integrity and folder access. Use existing aria2 installations without requiring one.
+- Get the signed add-on from [Firefox Add-ons](https://addons.mozilla.org/addon/jazztube/). The GitHub XPI is an unsigned development build.
+
 ## [1.0.2] - 2026-12-06
 
 - Open saved videos in the default media player from Activity.

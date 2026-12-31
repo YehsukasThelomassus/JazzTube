@@ -5,7 +5,7 @@ const fs = require('node:fs/promises');
 
 function validateRequest(m) {
   if (!m || typeof m.videoId !== 'string' || !/^[\w-]{11}$/.test(m.videoId)) throw new Error('Choose a YouTube video.');
-  if (![0, 1080, 1440, 2160, 4320].includes(m.target) || !['auto', 'cpu'].includes(m.engine) ||
+  if (![0, 1080, 1440, 2160, 4320].includes(m.target) || !['auto', 'cpu', 'artcnn'].includes(m.engine) ||
       !['original', 'flac'].includes(m.audio) || ![4, 8, 16].includes(m.lanes)) throw new Error('Invalid export settings.');
   return { videoId: m.videoId, target: m.target, engine: m.engine, audio: m.audio, lanes: m.lanes };
 }
@@ -53,17 +53,21 @@ function downloadArgs(t, spec) {
     '--progress-template', 'download:JT_RATE\t%(info.vcodec)s\t%(progress._percent_str)s\t%(progress._speed_str)s\t%(progress._eta_str)s',
     ...range, '-o', 'source.%(ext)s', '--', 'https://www.youtube.com/watch?v=' + spec.videoId];
 }
+// Both shaders check actual pixel dimensions before SAR correction.
+function neural(info, plan) {
+  return plan.w > info.video.width * 1.30 && plan.h > info.video.height * 1.30;
+}
 function renderArgs(source, dest, info, plan, engine, extra) {
   const args = ['-nostdin', '-hide_banner', '-loglevel', 'error', '-y'];
-  if (plan.w && engine === 'gpu') args.push('-init_hw_device', 'vulkan=jt', '-filter_hw_device', 'jt');
+  if (plan.w && engine !== 'cpu') args.push('-init_hw_device', 'vulkan=jt', '-filter_hw_device', 'jt');
   args.push('-i', source, '-map', '0:' + info.video.index, '-map', '0:a');
   if (extra) args.push('-map', '0:a:0');
   args.push('-map_metadata', '0', '-map_chapters', '0', '-c', 'copy');
   if (plan.w) {
     const size = 'w=' + plan.w + ':h=' + plan.h;
-    const filter = engine === 'gpu' ?
+    const filter = engine !== 'cpu' ?
       'hwupload,libplacebo=' + size + ':upscaler=ewa_lanczos:downscaler=ewa_lanczos:sigmoid=1:format=yuv420p10le' +
-       (plan.ratio > 1.30 ? ':custom_shader_path=fsrcnnx.glsl' : '') + ',hwdownload,format=yuv420p10le,setsar=1' :
+       (neural(info, plan) ? ':custom_shader_path=' + (engine === 'artcnn' ? 'artcnn' : 'fsrcnnx') + '.glsl' : '') + ',hwdownload,format=yuv420p10le,setsar=1' :
       'zscale=' + size + ':filter=spline36:dither=error_diffusion,format=yuv420p10le,setsar=1';
     args.push('-vf', filter, '-c:v', 'libx265', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p10le',
       '-fps_mode:v', 'passthrough', '-enc_time_base:v', 'filter', '-x265-params', 'log-level=error');
@@ -86,10 +90,11 @@ async function enhance(t, spec, source, dir, info, signal, progress) {
   const audioNote = spec.audio === 'flac' && !extra ? ' · Audio already at 96 kHz or higher' : '';
   if (!plan.w && !extra) return { file: source, note: plan.reason + audioNote };
   const dest = path.join(dir, 'render.mkv');
-  const engines = plan.w && spec.engine === 'auto' ? ['gpu', 'cpu'] : ['cpu'];
+  const engines = plan.w && spec.engine !== 'cpu' ? ['gpu', 'cpu'] : ['cpu'];
+  if (spec.engine === 'artcnn' && neural(info, plan)) engines.unshift('artcnn');
   for (const engine of engines) {
-    const name = !plan.w ? plan.reason : engine === 'gpu' ?
-      (plan.ratio > 1.30 ? 'FSRCNNX + EWA Lanczos' : 'EWA Lanczos') :
+    const name = !plan.w ? plan.reason : engine === 'artcnn' ? 'ArtCNN C4F32 + EWA Lanczos' : engine === 'gpu' ?
+      (neural(info, plan) ? 'FSRCNNX + EWA Lanczos' + (spec.engine === 'artcnn' ? ' (ArtCNN fallback)' : '') : 'EWA Lanczos') :
       (engines.length > 1 ? 'Spline36 (GPU fallback)' : 'Spline36');
     const stage = plan.w ? name + ' · ' + plan.w + ' × ' + plan.h : 'Adding 96 kHz FLAC';
     progress({ phase: 'Processing', detail: stage });
@@ -110,7 +115,7 @@ async function enhance(t, spec, source, dir, info, signal, progress) {
       return { file: dest, note: (plan.w ? out.video.width + ' × ' + out.video.height + ' · ' : '') +
         name + (extra ? ' · Original + 96 kHz FLAC' : audioNote) };
     } catch (error) {
-      if (signal.aborted || engine !== 'gpu') throw error;
+      if (signal.aborted || engine === 'cpu' || /no space left|disk full/i.test(error.message)) throw error;
     }
   }
 }
