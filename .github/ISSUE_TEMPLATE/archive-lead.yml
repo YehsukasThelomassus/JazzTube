@@ -1,0 +1,39 @@
+name: JazzTube Archive lead
+description: Suggest a public catalogue record for preservation research
+title: "[Archive] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Please share catalogue facts only. No uploads, magnet links, private contact details or credentials. A suggestion grants no rights and will not trigger a download.
+  - type: input
+    id: performance
+    attributes:
+      label: Public performance credit, approximate date and venue
+      placeholder: Ensemble, venue, year or approximate decade
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Public catalogue reference or institutional identifier
+    validations:
+      required: true
+  - type: dropdown
+    id: risk
+    attributes:
+      label: Why should we check this recording?
+      options:
+        - Only one public listing found
+        - Newly resurfaced material
+        - Known catalogue or access problem
+        - Unknown preservation status
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Public catalogue lead
+      options:
+        - label: I have included only public metadata and understand this does not authorize distribution.
+          required: true
