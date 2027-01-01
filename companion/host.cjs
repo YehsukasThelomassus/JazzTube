@@ -59,6 +59,19 @@ async function receive(m) {
   busy = true;
   controller = new AbortController();
   try {
+    if(m.action==='availability'){
+      if(typeof m.hash!=='string'||!/^[a-f0-9]{40}$/.test(m.hash)) throw Error('Invalid archive identifier.');
+      try {
+        const response=await fetch('http://127.0.0.1:8080/api/v2/torrents/properties?hash='+m.hash,
+          {redirect:'error',credentials:'omit',signal:AbortSignal.timeout(3500)});
+        if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw Error();
+        let size=0; const chunks=[];
+        for await(const part of response.body){size+=part.length;if(size>32768)throw Error();chunks.push(part)}
+        const complete=JSON.parse(Buffer.concat(chunks).toString('utf8')).seeds_total;
+        if(!Number.isInteger(complete)||complete<0||complete>10000000)throw Error();
+        send({type:'availability',complete});return;
+      }catch{throw Error('Local peer count unavailable. Use a manual count.')}
+    }
     const t = await config();
     if (m.action === 'check') { await checkTools(t); send({ type: 'ready', output: t.output, desktopOpen: true, artcnn: true, range: Boolean(t.aria2) }); }
     else if (m.action === 'folder') { await fs.mkdir(t.output, { recursive: true }); await openTarget(t.output); send({ type: 'opened' }); }

@@ -2,6 +2,12 @@
 
 All notable changes to JazzTube are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2027-01-01
+
+- Open Archive beside Activity. Save a local collection, review vulnerable recordings and flag low peer counts. Export or import metadata without granting any rights.
+- Play a local file, register a piece fingerprint and compare independent copies. Prepare trackerless torrent metadata only after checking redistribution rights.
+- Read a single local qBittorrent observation on request with the updated Companion. No new required permissions or automatic sharing.
+
 ## [1.1.0] - 2027-01-01
 
 - Save compatible videos in Firefox without installing a companion. See the resolution before downloading, or join compatible separate MP4 tracks locally up to 256 MiB.

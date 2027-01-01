@@ -11,7 +11,11 @@
 
 JazzTube adds a download control to YouTube videos and Shorts in desktop Firefox. [Install the signed Firefox extension](https://addons.mozilla.org/addon/jazztube/), open a video you have permission to save, then click **JazzTube** beside the player or on the toolbar.
 
-[Setup guide](https://yehsukasthelomassus.github.io/jazztube/) · [Archive proposal](ARCHIVE.md) · [Try the preservation study](https://yehsukasthelomassus.github.io/archive/)
+[Setup guide](https://yehsukasthelomassus.github.io/jazztube/) · [Archive guide](ARCHIVE.md) · [Try the preservation study](https://yehsukasthelomassus.github.io/archive/)
+
+## Preserve a performance
+
+Open **Archive** to save a catalogue entry, check independent copies and flag low peer counts. Play a local file or compare it against a registered reference. Verified material cleared for public redistribution can be prepared for a torrent client. Nothing seeds by itself. [How it works](ARCHIVE.md)
 
 ## Choose a download
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JazzTube</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="studio.css"><script defer src="common.js"></script><script defer src="studio.js"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JazzTube</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="studio.css"><script defer src="common.js"></script><script defer src="preserve.js"></script><script defer src="studio.js"></script></head>
 <body><svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
 <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
 <symbol id="i-stack" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zm0 5 9 5 9-5m-18 5 9 5 9-5"/></symbol>
@@ -11,8 +11,9 @@
 </defs></svg>
 <main>
 <header><div class="brand"><img src="mark.svg" alt="" width="34" height="34"><span>JazzTube</span></div><button id="connection" class="health" title="Export method and help"><i></i><span>Firefox</span></button></header>
-<nav aria-label="Studio views"><button id="exportTab" aria-current="page">Export</button><button id="activityTab">Activity <span id="count" hidden></span></button><button id="helpTab" aria-label="Setup and help" title="Setup and help"><svg><use href="#i-help"/></svg></button></nav>
+<nav aria-label="Studio views"><button id="exportTab" aria-current="page">Export</button><button id="activityTab">Activity <span id="count" hidden></span></button><button id="archiveTab">Archive ↗</button><button id="helpTab" aria-label="Setup and help" title="Setup and help"><svg><use href="#i-help"/></svg></button></nav>
 <section id="exportView">
+  <button id="risk" hidden></button>
   <article class="sleeve"><div class="pressing" aria-hidden="true"><div class="label"><i></i></div></div><div class="recordText"><div class="overline"><b></b> <span id="sourceLabel">VIDEO SOURCE</span></div><h1 id="videoTitle">Open a YouTube video</h1><p id="creator">Choose a video or Short to export.</p></div></article>
   <div class="labelRow"><h2>Video output</h2><span class="format" id="format">Auto</span></div>
   <div class="mode" role="group" aria-label="Video output"><button id="original" aria-pressed="true"><svg><use href="#i-down"/></svg>Download</button><button id="best" aria-pressed="false">Best MKV</button><button id="upscale" aria-pressed="false"><svg><use href="#i-stack"/></svg>Upscale</button></div>
