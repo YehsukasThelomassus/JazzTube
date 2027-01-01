@@ -216,5 +216,19 @@ async function init() {
   drawJobs(); drawPrefs();
   if (!video && jobs.some(j => Jazz.active.includes(j.state))) view('activity');
 }
-init().catch(warn);
-
+function archive() {
+  const params=video?new URLSearchParams({id:video.videoId,title:Preservation.text(video.title)}).toString():'';
+  browser.tabs.create({url:browser.runtime.getURL('archive.html')+'#'+params}).catch(warn);
+}
+$('archiveTab').onclick=archive;
+$('risk').onclick=archive;
+async function checkArchive(){
+  if(!video||!Preservation.valid(video.videoId))return;
+  const key='record:'+video.videoId;
+  const r=(await browser.storage.local.get(key))[key];
+  if(!r)return;
+  const s=Preservation.assess(r);
+  $('risk').hidden=false;
+  $('risk').textContent=(s.alert?'Low seeds · ':'')+s.label+' · '+(r.copies??'?')+' copies · '+(s.seeds??'?')+' peers ↗';
+}
+init().then(checkArchive).catch(warn);

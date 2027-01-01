@@ -4,7 +4,15 @@
 
 One surviving upload is a lead. It might be the only known video of a performance, or one of several transfers from a well-preserved master. We need a way to tell the difference before that upload disappears.
 
-This is a proposal. JazzTube 1.1 does not track playback, contact peers, seed files or host an archive.
+## Available in 1.2
+
+In the JazzTube popup select **Archive**. Confirm the title and ID, then record how many independent copies are verified. Leave unknown fields blank. Opt in to a warning for a single or absent complete peer. Fresh observations show in the collection and the popup when revisiting a saved performance. Warnings are local, on view, and expire after 24 hours. An unknown count never becomes zero. The public catalogue form accepts leads for human review.
+
+Play a permitted local video or check its fingerprint. Register a reference only after verifying its origin and edition. The fingerprint is SHA-256 over the concatenated SHA-256 digests of consecutive 2 MiB pieces, independent of the file name. It detects a changed file, not bad attribution. Back up the original independently. The exported JSON is a portable catalogue, excluding fingerprints, peer observations, monitoring preferences and any rights decisions.
+
+After confirming public redistribution rights for a matching file you can save a trackerless, single-file BitTorrent v1 descriptor with a generic name. It does not contain a path or embedded media. Point a trusted client to the exact local file, recheck it while paused and opt in separately before sharing. The extension never starts transfers, adds trackers, uploads media or enables a WebUI. The optional Companion reads one aggregate observation via the local qBittorrent properties endpoint if already accessible without credentials. Never disable authentication. Manual counts work without any Companion.
+
+The following describes the next phase. Public streaming, institutional custody and background notification services require separate agreements and infrastructure.
 
 ## A pilot a small archive could evaluate
 

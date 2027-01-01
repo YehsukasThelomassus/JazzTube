@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JazzTube Archive</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="archive.css">
+<script defer src="preserve.js"></script><script defer src="archive.js"></script></head>
+<body><main><header><div class="brand"><img src="mark.svg" alt="" width="34"><b>JazzTube</b> Archive</div><a href="https://yehsukasthelomassus.github.io/archive/" target="_blank" rel="noreferrer">Field guide ↗</a></header>
+<h1>Keep a performance safe.</h1><p>Start with the record. Check who holds a copy before deciding what to preserve.</p>
+<div class="columns"><aside><div class="row"><h2>My collection</h2><button id="new">New</button></div>
+<input type="search" id="search" placeholder="Find a performance" aria-label="Find a performance">
+<div id="list"></div>
+<details><summary>Move catalogue</summary><p>Only titles, video IDs, copy counts and discovery flags travel. Treat this file as personal. Import adds missing records only.</p>
+<button id="export">Export JSON</button><label>Import JSON<input type="file" id="import" accept=".json"></label></details>
+</aside>
+<section><form id="record">
+<div class="row"><h2 id="editing">New record</h2><strong id="priority"></strong></div>
+<label>Performance title<input id="name" required maxlength="170" autocomplete="off"></label>
+<label>YouTube video ID<input id="id" required maxlength="11" pattern="[a-zA-Z0-9_\\-]{11}" autocomplete="off" placeholder="11 characters"></label>
+<div class="pair"><label>Verified copies<input type="number" id="copies" min="0" max="10000000" placeholder="Unknown"></label>
+<label>Complete peers<input type="number" id="seeds" min="0" max="10000000" placeholder="Unknown"></label></div>
+<p id="observed"></p><label><input type="checkbox" id="only"> Only one public upload known</label><label><input type="checkbox" id="recent"> Recently rediscovered</label>
+<label><input type="checkbox" id="watch"> Flag one or zero complete peers</label>
+<div id="advice"></div><p>Peers are observations, not archive copies. Counts expire after 24 hours. Priority helps plan a review and cannot prove rarity.</p>
+<div class="row"><button class="save">Save record</button><button type="button" id="remove">Remove</button></div>
+</form>
+<details id="files"><summary>Play or verify a local video</summary>
+<p>Choose a permitted copy. It stays on this device. JazzTube stores a fingerprint when you register a reference copy. Keep originals separate from upscales.</p>
+<input id="media" type="file" aria-label="Local video" accept="video/*,.mkv"><video controls id="player" hidden></video>
+<button id="verify">Check this copy</button><p id="result" role="status"></p><button id="bind" hidden>Register reference</button>
+<details><summary>Prepare voluntary seeding</summary>
+<p>Use only material you can lawfully redistribute to anyone. Independent copies may persist after removal. A torrent client can expose your IP address and use bandwidth. No tracker or private filename is included.</p>
+<label><input type="checkbox" id="rights"> I verified the rights for public redistribution of this exact file.</label>
+<button id="torrent" disabled>Save torrent file</button><p id="next"></p>
+<p>Open in qBittorrent paused, point the file at your verified copy and force a recheck. Start only when it matches at 100%. Stop sharing in the client. Never weaken WebUI security for monitoring.</p>
+<button id="poll">Read local peer count</button><p>Optional Companion 1.2 reads only this torrent’s count from an already accessible local qBittorrent WebUI on port 8080. No login or settings changes. Otherwise enter a count above.</p></details></details>
+<details><summary>Invite another custodian</summary><p>Draft a public metadata-only lead. Add only public credits and a catalogue reference. Exclude media, magnets, personal contacts and private notes. Nothing posts automatically.</p>
+<a target="_blank" rel="noreferrer" href="https://github.com/YehsukasThelomassus/JazzTube/issues/new?template=archive-lead.yml">Open the catalogue form ↗</a></details>
+<div role="status" id="notice"></div></section></div></main></body></html>

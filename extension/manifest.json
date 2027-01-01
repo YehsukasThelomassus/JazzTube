@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
   "name": "JazzTube",
-  "version": "1.1.0",
-  "description": "Save compatible YouTube videos directly in Firefox. Use the optional companion for best-stream MKV, FLAC and local neural upscaling.",
+  "version": "1.2.0",
+  "description": "Save permitted YouTube videos, track rare performances and verify local copies. The optional companion adds neural upscaling.",
   "permissions": [
     "storage",
     "https://www.youtube.com/*",
@@ -55,5 +55,6 @@
     "downloads",
     "nativeMessaging",
     "https://*.googlevideo.com/*"
-  ]
+  ],
+  "homepage_url": "https://yehsukasthelomassus.github.io/jazztube/"
 }

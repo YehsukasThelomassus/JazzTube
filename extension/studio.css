@@ -23,3 +23,5 @@ nav{gap:21px;border-bottom:1px solid var(--line);margin:13px 0 14px}nav button{f
 #targetRow + .audioRow{margin-bottom:10px}
 .settings select{min-width:0}
 @media(max-width:375px){.mode button svg{display:none}.mode button{font-size:12px}}
+
+nav{gap:15px;flex-wrap:wrap}#risk{color:var(--lime);font-size:12px;padding:8px 0;text-align:left}#archiveTab{margin-right:auto}
